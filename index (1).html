@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucas Winoto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset & variables ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #0D0D0D;
+      --white:     #F5F2EC;
+      --lime:      #C8F135;
+      --lime-dark: #9EBF1C;
+      --clay:      #E8D5B0;
+      --rust:      #C94B2C;
+      --teal:      #1A6B5A;
+      --mid:       #4A4A4A;
+      --border:    rgba(13,13,13,0.12);
+
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'DM Mono', monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ─────────────────────────────────────────────────── */
+    .cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      pointer-events: none; mix-blend-mode: multiply;
+    }
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--lime);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s;
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none; z-index: 9998;
+      transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out),
+                  border-color 0.3s, transform 0.15s;
+    }
+    body:has(a:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring {
+      width: 56px; height: 56px;
+      border-color: var(--lime);
+    }
+
+    /* ── Noise overlay ─────────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9990;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none; opacity: 0.4;
+    }
+
+    /* ── NAV ───────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 3rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      background: var(--ink);
+      color: var(--white) !important;
+      padding: 0.45rem 1.1rem;
+      border-radius: 2px;
+    }
+    .nav-cta:hover { background: var(--lime); color: var(--ink) !important; }
+
+    /* ── HERO ──────────────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 72px;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 5rem 3rem 5rem 3rem;
+      position: relative;
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp 0.8s var(--ease-out) 0.1s forwards;
+    }
+    .hero-tag::before {
+      content: '';
+      display: inline-block; width: 24px; height: 2px;
+      background: var(--rust);
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 9vw, 8.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+      opacity: 0; animation: fadeUp 0.9s var(--ease-out) 0.2s forwards;
+    }
+
+    .hero-name span {
+      color: var(--lime);
+      -webkit-text-stroke: 0px;
+      display: block;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--mid);
+      max-width: 420px;
+      margin-top: 1.8rem;
+      line-height: 1.75;
+      opacity: 0; animation: fadeUp 0.9s var(--ease-out) 0.35s forwards;
+    }
+
+    .hero-stats {
+      display: flex; gap: 2.5rem;
+      margin-top: 2.8rem;
+      opacity: 0; animation: fadeUp 0.9s var(--ease-out) 0.45s forwards;
+    }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.6rem;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .stat-num sup { font-size: 1rem; }
+    .stat-label {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--mid); margin-top: 0.2rem;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; align-items: center;
+      margin-top: 2.8rem;
+      opacity: 0; animation: fadeUp 0.9s var(--ease-out) 0.55s forwards;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.8rem;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: all 0.25s var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--ink); color: var(--lime);
+    }
+    .btn-primary:hover {
+      background: var(--lime); color: var(--ink);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+    .btn-ghost:hover {
+      background: var(--ink); color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    /* Hero right — visual panel */
+    .hero-right {
+      position: relative;
+      background: var(--ink);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    /* Court lines decoration */
+    .court-lines {
+      position: absolute; inset: 0;
+      opacity: 0.08;
+    }
+    .court-lines svg { width: 100%; height: 100%; }
+
+    /* Big number background */
+    .hero-bg-num {
+      position: absolute; bottom: -2rem; right: -1rem;
+      font-family: var(--font-display);
+      font-size: clamp(12rem, 20vw, 18rem);
+      line-height: 1;
+      color: var(--white);
+      opacity: 0.04;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-right-content {
+      position: relative; z-index: 2;
+      padding: 3rem;
+    }
+
+    .location-tag {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: var(--font-mono); font-size: 0.7rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--lime); margin-bottom: 2rem;
+    }
+    .location-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--lime);
+      animation: pulse 2s infinite;
+    }
+
+    .hero-card {
+      background: rgba(245,242,236,0.07);
+      border: 1px solid rgba(245,242,236,0.12);
+      border-radius: 4px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(8px);
+      opacity: 0; animation: fadeLeft 0.9s var(--ease-out) 0.5s forwards;
+    }
+    .hero-card:nth-child(2) { animation-delay: 0.65s; }
+    .hero-card:nth-child(3) { animation-delay: 0.8s; }
+
+    .card-label {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(245,242,236,0.45); margin-bottom: 0.5rem;
+    }
+    .card-value {
+      font-family: var(--font-body); font-size: 0.95rem;
+      font-weight: 500; color: var(--white);
+      line-height: 1.5;
+    }
+    .card-value strong {
+      color: var(--lime);
+    }
+
+    /* Tennis ball accent */
+    .tennis-accent {
+      position: absolute; top: 2.5rem; right: 2.5rem;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: var(--lime);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      animation: floatBall 4s ease-in-out infinite;
+      opacity: 0; animation: fadeIn 0.6s ease 1s forwards, floatBall 4s ease-in-out 1.6s infinite;
+    }
+
+    /* ── MARQUEE ───────────────────────────────────────────────────────── */
+    .marquee-strip {
+      background: var(--lime);
+      padding: 0.85rem 0;
+      overflow: hidden;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    .marquee-track {
+      display: flex; gap: 0; width: max-content;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 0 2rem;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .marquee-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ink); flex-shrink: 0;
+    }
+
+    /* ── ABOUT SECTION ─────────────────────────────────────────────────── */
+    .section {
+      padding: 6rem 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--rust); margin-bottom: 0.8rem;
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .section-label::after {
+      content: ''; flex: 1; max-width: 60px; height: 1.5px;
+      background: var(--rust);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 5vw, 4.5rem);
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+
+    /* About grid */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 5rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+    .about-text p {
+      font-size: 1.05rem;
+      color: var(--mid);
+      line-height: 1.8;
+      margin-bottom: 1.2rem;
+    }
+    .about-text p strong { color: var(--ink); font-weight: 600; }
+
+    .about-highlights {
+      display: grid; gap: 1rem;
+    }
+    .highlight-card {
+      padding: 1.4rem 1.6rem;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      transition: border-color 0.25s, transform 0.25s;
+      cursor: default;
+    }
+    .highlight-card:hover {
+      border-color: var(--ink);
+      transform: translateX(6px);
+    }
+    .highlight-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .highlight-title {
+      font-weight: 700; font-size: 0.95rem; color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+    .highlight-sub {
+      font-size: 0.85rem; color: var(--mid);
+      font-family: var(--font-mono);
+    }
+
+    /* ── INTERESTS SECTION ─────────────────────────────────────────────── */
+    .interests-section {
+      background: var(--ink);
+      padding: 6rem 3rem;
+    }
+    .interests-inner { max-width: 1200px; margin: 0 auto; }
+
+    .interests-section .section-label { color: var(--lime); }
+    .interests-section .section-label::after { background: var(--lime); }
+    .interests-section .section-title { color: var(--white); }
+
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      margin-top: 3rem;
+      border: 1.5px solid rgba(245,242,236,0.08);
+    }
+
+    .interest-item {
+      padding: 2.5rem 2rem;
+      border: 1.5px solid rgba(245,242,236,0.08);
+      position: relative; overflow: hidden;
+      transition: background 0.35s;
+    }
+    .interest-item:hover { background: rgba(200,241,53,0.06); }
+    .interest-item::before {
+      content: attr(data-num);
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 4rem; line-height: 1;
+      color: rgba(245,242,236,0.04);
+      pointer-events: none;
+    }
+
+    .interest-emoji { font-size: 2rem; margin-bottom: 1rem; display: block; }
+    .interest-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem; letter-spacing: 0.03em;
+      color: var(--white); margin-bottom: 0.5rem;
+    }
+    .interest-desc {
+      font-size: 0.9rem; color: rgba(245,242,236,0.55);
+      line-height: 1.65;
+    }
+    .interest-tag {
+      display: inline-block; margin-top: 1rem;
+      padding: 0.25rem 0.65rem;
+      background: rgba(200,241,53,0.12);
+      color: var(--lime);
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      border-radius: 2px;
+    }
+
+    /* ── PROJECTS SECTION ──────────────────────────────────────────────── */
+    .projects-section { padding: 6rem 3rem; max-width: 1200px; margin: 0 auto; }
+
+    .projects-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 3rem;
+    }
+
+    .project-card {
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      gap: 1.8rem;
+      align-items: center;
+      padding: 2rem 0;
+      border-bottom: 1.5px solid var(--border);
+      cursor: default;
+      transition: all 0.25s;
+    }
+    .project-card:first-child { border-top: 1.5px solid var(--border); }
+    .project-card:hover { padding-left: 1rem; }
+    .project-card:hover .project-num { color: var(--rust); }
+
+    .project-num {
+      font-family: var(--font-display);
+      font-size: 3rem; color: var(--border);
+      line-height: 1; transition: color 0.25s;
+    }
+    .project-info {}
+    .project-name {
+      font-family: var(--font-display);
+      font-size: 1.6rem; letter-spacing: 0.02em;
+      color: var(--ink); margin-bottom: 0.3rem;
+    }
+    .project-desc {
+      font-size: 0.9rem; color: var(--mid);
+    }
+    .project-tags {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem;
+    }
+    .tag {
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--mid); border-radius: 2px;
+    }
+    .project-status {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.35rem 0.8rem; border-radius: 2px;
+      white-space: nowrap;
+    }
+    .status-active {
+      background: var(--lime); color: var(--ink);
+    }
+    .status-wip {
+      background: rgba(201,75,44,0.1); color: var(--rust);
+      border: 1px solid rgba(201,75,44,0.2);
+    }
+    .status-explore {
+      background: var(--clay); color: var(--ink);
+    }
+
+    /* ── TENNIS SECTION ────────────────────────────────────────────────── */
+    .tennis-section {
+      background: var(--teal);
+      padding: 6rem 3rem;
+      overflow: hidden; position: relative;
+    }
+    .tennis-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+
+    /* Court pattern background */
+    .tennis-section::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 80px
+      ),
+      repeating-linear-gradient(
+        0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 80px
+      );
+    }
+
+    .tennis-section .section-label { color: var(--lime); }
+    .tennis-section .section-label::after { background: var(--lime); }
+    .tennis-section .section-title { color: var(--white); margin-bottom: 0.5rem; }
+
+    .tennis-sub {
+      font-size: 1rem; color: rgba(245,242,236,0.65);
+      margin-bottom: 3rem;
+    }
+
+    .tennis-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 3rem;
+    }
+    .tennis-stat {
+      padding: 2rem 1.8rem;
+      background: rgba(255,255,255,0.04);
+    }
+    .tennis-stat-num {
+      font-family: var(--font-display);
+      font-size: 3.2rem; color: var(--lime);
+      line-height: 1; margin-bottom: 0.3rem;
+    }
+    .tennis-stat-label {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(245,242,236,0.55);
+    }
+
+    .tennis-quote {
+      border-left: 3px solid var(--lime);
+      padding: 1.2rem 1.8rem;
+      background: rgba(255,255,255,0.05);
+      border-radius: 0 4px 4px 0;
+    }
+    .tennis-quote p {
+      font-size: 1.05rem; color: rgba(245,242,236,0.85);
+      font-style: italic; line-height: 1.7;
+    }
+
+    /* ── CONTACT SECTION ───────────────────────────────────────────────── */
+    .contact-section {
+      padding: 6rem 3rem;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; margin-top: 3rem; align-items: start;
+    }
+    .contact-big {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 6vw, 5.5rem);
+      line-height: 1;
+      color: var(--ink);
+    }
+    .contact-big span { color: var(--lime); display: block; }
+    .contact-note {
+      font-size: 0.95rem; color: var(--mid);
+      margin-top: 1.2rem; line-height: 1.7;
+    }
+    .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 1.5rem;
+      border: 1.5px solid var(--border);
+      text-decoration: none;
+      color: var(--ink);
+      transition: all 0.25s var(--ease-out);
+    }
+    .contact-link:hover {
+      background: var(--ink); color: var(--lime);
+      border-color: var(--ink); transform: translateX(6px);
+    }
+    .contact-link-label {
+      font-weight: 600; font-size: 0.95rem;
+    }
+    .contact-link-sub {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      opacity: 0.55; letter-spacing: 0.08em;
+    }
+    .contact-arrow { font-size: 1.1rem; }
+
+    /* ── FOOTER ────────────────────────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      padding: 2rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem; letter-spacing: 0.05em;
+      color: var(--white);
+    }
+    .footer-note {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      letter-spacing: 0.1em; color: rgba(245,242,236,0.4);
+    }
+    .footer-lime { color: var(--lime); }
+
+    /* ── Animations ────────────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes floatBall {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-12px) rotate(8deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── Responsive ────────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-right { min-height: 340px; }
+      .hero-left { padding: 3rem 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .interests-grid { grid-template-columns: 1fr; }
+      .tennis-stats-grid { grid-template-columns: 1fr 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .section { padding: 4rem 1.5rem; }
+      .interests-section { padding: 4rem 1.5rem; }
+      .tennis-section { padding: 4rem 1.5rem; }
+      .contact-section { padding: 4rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor">
+    <div class="cursor-dot"></div>
+  </div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">LW</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#interests">Interests</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#tennis">Tennis</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <span class="hero-tag">Jakarta, Indonesia · Grade 10</span>
+      <h1 class="hero-name">
+        Lucas
+        <span>Winoto</span>
+      </h1>
+      <p class="hero-desc">
+        Athlete. Builder. Problem-solver.
+        I play competitive tennis nationally and internationally — and I'm learning to build things that solve real problems.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">16</span>
+          <span class="stat-label">Years Old</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">JIS</span>
+          <span class="stat-label">School</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">G<sup>10</sup></span>
+          <span class="stat-label">Grade</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">See My Projects →</a>
+        <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <!-- Court lines SVG decoration -->
+      <div class="court-lines">
+        <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+          <rect x="60" y="80" width="480" height="640" fill="none" stroke="white" stroke-width="2"/>
+          <line x1="300" y1="80" x2="300" y2="720" stroke="white" stroke-width="2"/>
+          <line x1="60" y1="400" x2="540" y2="400" stroke="white" stroke-width="2"/>
+          <rect x="140" y="200" width="320" height="400" fill="none" stroke="white" stroke-width="1.5"/>
+          <line x1="300" y1="200" x2="300" y2="600" stroke="white" stroke-width="1.5"/>
+          <circle cx="300" cy="400" r="20" fill="none" stroke="white" stroke-width="1.5"/>
+          <line x1="60" y1="200" x2="540" y2="200" stroke="white" stroke-width="1"/>
+          <line x1="60" y1="600" x2="540" y2="600" stroke="white" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="hero-bg-num">16</div>
+
+      <div class="tennis-accent">🎾</div>
+
+      <div class="hero-right-content">
+        <div class="location-tag">
+          <div class="location-dot"></div>
+          Jakarta, Indonesia
+        </div>
+
+        <div class="hero-card">
+          <div class="card-label">Currently Exploring</div>
+          <div class="card-value">Building solutions in <strong>sustainability</strong> for tennis — turning equipment waste into something useful.</div>
+        </div>
+
+        <div class="hero-card">
+          <div class="card-label">Playing</div>
+          <div class="card-value">Competitive tennis at <strong>national &amp; international</strong> circuit level. Jakarta Intercultural School varsity.</div>
+        </div>
+
+        <div class="hero-card">
+          <div class="card-label">Learning</div>
+          <div class="card-value">Design thinking · Product development · Full-stack basics · Entrepreneurship</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <!-- duplicated for seamless loop -->
+      <span class="marquee-item">Tennis <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Jakarta <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Entrepreneurship <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Sustainability <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Product Design <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Make-A-Wish <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Innovation <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Grade 10 · JIS <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Tennis <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Jakarta <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Entrepreneurship <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Sustainability <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Product Design <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Make-A-Wish <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Innovation <span class="marquee-dot"></span></span>
+      <span class="marquee-item">Grade 10 · JIS <span class="marquee-dot"></span></span>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="section-label">Who I Am</div>
+    <h2 class="section-title reveal">About Me</h2>
+
+    <div class="about-grid">
+      <div class="about-text reveal reveal-delay-1">
+        <p>
+          I'm <strong>Lucas Winoto</strong>, a Grade 10 student at Jakarta Intercultural School (JIS) — the American school of Jakarta, Indonesia.
+          I'm 16 years old and spend most of my time doing two things: competing in tennis and thinking about how to build things that actually matter.
+        </p>
+        <p>
+          My interest in entrepreneurship started on the tennis court — I kept running into small frustrations (staying hydrated, finding courts to practice on, watching equipment go to waste) and started asking: <em>why isn't there a better way?</em>
+        </p>
+        <p>
+          Outside of school, I co-founded a <strong>charity golf tournament</strong> that raised funds for Make-A-Wish — my first real experience in organizing something from zero, talking to sponsors, and making it happen.
+        </p>
+        <p>
+          Right now I'm exploring how to combine my love for tennis with a product that could have real-world impact in Indonesia.
+        </p>
+      </div>
+
+      <div class="about-highlights reveal reveal-delay-2">
+        <div class="highlight-card">
+          <div class="highlight-icon">🎾</div>
+          <div class="highlight-title">Competitive Athlete</div>
+          <div class="highlight-sub">National &amp; international circuit · JIS varsity team</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-icon">⛳</div>
+          <div class="highlight-title">Make-A-Wish Fundraiser</div>
+          <div class="highlight-sub">Co-organized golf tournament · raised significant funds for charity</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-icon">💡</div>
+          <div class="highlight-title">Aspiring Builder</div>
+          <div class="highlight-sub">Learning product design, entrepreneurship &amp; full-stack basics</div>
+        </div>
+        <div class="highlight-card">
+          <div class="highlight-icon">🌏</div>
+          <div class="highlight-title">Jakarta-rooted</div>
+          <div class="highlight-sub">Deeply aware of Indonesia's challenges — building for local impact</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERESTS -->
+  <section class="interests-section" id="interests">
+    <div class="interests-inner">
+      <div class="section-label reveal">What Drives Me</div>
+      <h2 class="section-title reveal">Interests &amp;<br>Passions</h2>
+
+      <div class="interests-grid">
+        <div class="interest-item reveal" data-num="01">
+          <span class="interest-emoji">🎾</span>
+          <div class="interest-name">Tennis</div>
+          <p class="interest-desc">Competing nationally and internationally since I was young. Tennis taught me discipline, how to read situations, and how to stay calm under pressure.</p>
+          <span class="interest-tag">Sport · Competition</span>
+        </div>
+
+        <div class="interest-item reveal reveal-delay-1" data-num="02">
+          <span class="interest-emoji">♻️</span>
+          <div class="interest-name">Sustainability</div>
+          <p class="interest-desc">I watch how much equipment gets thrown away in tennis — strings, shoes, balls, laces. There has to be a better way to use that material.</p>
+          <span class="interest-tag">Environment · Innovation</span>
+        </div>
+
+        <div class="interest-item reveal reveal-delay-2" data-num="03">
+          <span class="interest-emoji">🚀</span>
+          <div class="interest-name">Entrepreneurship</div>
+          <p class="interest-desc">I'm drawn to creating things — not just building products, but solving real problems in ways that other people haven't thought of yet.</p>
+          <span class="interest-tag">Business · Ideas</span>
+        </div>
+
+        <div class="interest-item reveal reveal-delay-1" data-num="04">
+          <span class="interest-emoji">🌊</span>
+          <div class="interest-name">Water &amp; Hydration</div>
+          <p class="interest-desc">Jakarta is humid and hot. I've seen athletes — and everyday people — struggle with dehydration. Access to clean water is a real issue here.</p>
+          <span class="interest-tag">Health · Social Impact</span>
+        </div>
+
+        <div class="interest-item reveal reveal-delay-2" data-num="05">
+          <span class="interest-emoji">💻</span>
+          <div class="interest-name">Technology</div>
+          <p class="interest-desc">Learning to code and build products from scratch. I want to understand how software works so I can build the ideas I have in my head.</p>
+          <span class="interest-tag">Full-Stack · Product</span>
+        </div>
+
+        <div class="interest-item reveal reveal-delay-3" data-num="06">
+          <span class="interest-emoji">🤝</span>
+          <div class="interest-name">Community Impact</div>
+          <p class="interest-desc">Running the Make-A-Wish golf tournament showed me that young people can organize things that actually matter. I want to do more of that.</p>
+          <span class="interest-tag">Charity · Leadership</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="projects-section" id="projects">
+    <div class="projects-header">
+      <div>
+        <div class="section-label reveal">What I'm Building</div>
+        <h2 class="section-title reveal">Projects</h2>
+      </div>
+      <p style="font-size:0.85rem; color:var(--mid); font-family:var(--font-mono); text-align:right; max-width:200px;" class="reveal">
+        These are early-stage. The building has just begun.
+      </p>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-num">01</div>
+      <div class="project-info">
+        <div class="project-name">Tennis Equipment Recycling</div>
+        <div class="project-desc">Exploring how used tennis equipment — strings, shoes, balls, laces — can be collected and redistributed or upcycled into new products. Inspired by the massive waste I see in the sport every week.</div>
+        <div class="project-tags">
+          <span class="tag">Sustainability</span>
+          <span class="tag">Sports</span>
+          <span class="tag">Indonesia</span>
+          <span class="tag">Passion Project</span>
+        </div>
+      </div>
+      <span class="project-status status-active">In Progress</span>
+    </div>
+
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-num">02</div>
+      <div class="project-info">
+        <div class="project-name">Make-A-Wish Golf Tournament</div>
+        <div class="project-desc">Co-organized and ran a charity golf tournament with a friend, raising funds for Make-A-Wish Foundation. Managed sponsors, logistics, and promotion from scratch. My first real entrepreneurial project.</div>
+        <div class="project-tags">
+          <span class="tag">Charity</span>
+          <span class="tag">Event Management</span>
+          <span class="tag">Fundraising</span>
+        </div>
+      </div>
+      <span class="project-status status-explore">Completed</span>
+    </div>
+
+    <div class="project-card reveal reveal-delay-2">
+      <div class="project-num">03</div>
+      <div class="project-info">
+        <div class="project-name">This Portfolio</div>
+        <div class="project-desc">My first HTML/CSS site — built from scratch and hosted on GitHub Pages. Learning that building real things, even simple ones, is how you actually grow as a developer and thinker.</div>
+        <div class="project-tags">
+          <span class="tag">HTML</span>
+          <span class="tag">CSS</span>
+          <span class="tag">GitHub Pages</span>
+          <span class="tag">First Project</span>
+        </div>
+      </div>
+      <span class="project-status status-wip">Live Now</span>
+    </div>
+
+    <div class="project-card reveal reveal-delay-3">
+      <div class="project-num">04</div>
+      <div class="project-info">
+        <div class="project-name">Research Paper — Coming Soon</div>
+        <div class="project-desc">Planning to write a research paper this year on a topic at the intersection of sports, sustainability, or social impact in Southeast Asia. Still defining the exact question.</div>
+        <div class="project-tags">
+          <span class="tag">Research</span>
+          <span class="tag">Academic</span>
+          <span class="tag">2025</span>
+        </div>
+      </div>
+      <span class="project-status status-explore">Planned</span>
+    </div>
+  </section>
+
+  <!-- TENNIS -->
+  <section class="tennis-section" id="tennis">
+    <div class="tennis-inner">
+      <div class="section-label reveal">On the Court</div>
+      <h2 class="section-title reveal">Tennis</h2>
+      <p class="tennis-sub reveal">The sport that shaped who I am — and the source of most of my best ideas.</p>
+
+      <div class="tennis-stats-grid reveal">
+        <div class="tennis-stat">
+          <div class="tennis-stat-num">10+</div>
+          <div class="tennis-stat-label">Years Playing</div>
+        </div>
+        <div class="tennis-stat">
+          <div class="tennis-stat-num">2</div>
+          <div class="tennis-stat-label">Levels Competing</div>
+        </div>
+        <div class="tennis-stat">
+          <div class="tennis-stat-num">JIS</div>
+          <div class="tennis-stat-label">School Varsity</div>
+        </div>
+        <div class="tennis-stat">
+          <div class="tennis-stat-num">IDN</div>
+          <div class="tennis-stat-label">National Circuit</div>
+        </div>
+      </div>
+
+      <div class="tennis-quote reveal">
+        <p>
+          "Tennis isn't just my sport — it's where I first started thinking like an entrepreneur.
+          Every problem I noticed on the court (hydration, court access, equipment waste) became a question:
+          <em>how might we fix this?</em>"
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div class="section-label reveal">Let's Connect</div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <h2 class="contact-big">
+          Got an
+          <span>Idea?</span>
+        </h2>
+        <p class="contact-note">
+          I'm always open to conversations about tennis, entrepreneurship, sustainability, or anything in between.
+          If you're working on something interesting in Indonesia — I'd love to hear about it.
+        </p>
+      </div>
+      <div class="contact-links reveal reveal-delay-1">
+        <a href="mailto:lucas@example.com" class="contact-link">
+          <div>
+            <div class="contact-link-label">Email</div>
+            <div class="contact-link-sub">lucas@example.com</div>
+          </div>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="https://github.com/lucaswinoto" target="_blank" class="contact-link">
+          <div>
+            <div class="contact-link-label">GitHub</div>
+            <div class="contact-link-sub">github.com/lucaswinoto</div>
+          </div>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="https://www.linkedin.com/in/lucaswinoto" target="_blank" class="contact-link">
+          <div>
+            <div class="contact-link-label">LinkedIn</div>
+            <div class="contact-link-sub">linkedin.com/in/lucaswinoto</div>
+          </div>
+          <span class="contact-arrow">→</span>
+        </a>
+        <a href="#" class="contact-link">
+          <div>
+            <div class="contact-link-label">Jakarta, Indonesia</div>
+            <div class="contact-link-sub">Jakarta Intercultural School · Grade 10</div>
+          </div>
+          <span class="contact-arrow">📍</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">LW</div>
+    <div class="footer-note">
+      Built with HTML &amp; CSS · Hosted on <span class="footer-lime">GitHub Pages</span> · Lucas Winoto © 2025
+    </div>
+  </footer>
+
+  <script>
+    // ── Custom cursor ─────────────────────────────────────────────────────
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.transform = `translate(${mx}px, ${my}px)`;
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // ── Scroll reveal ─────────────────────────────────────────────────────
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer  = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(el => observer.observe(el));
+
+    // ── Smooth active nav highlight ───────────────────────────────────────
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    const navObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.style.color = '');
+          const active = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+          if (active && !active.classList.contains('nav-cta')) {
+            active.style.color = '#0D0D0D';
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+
+    sections.forEach(s => navObs.observe(s));
+
+    // ── Nav shadow on scroll ──────────────────────────────────────────────
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      nav.style.boxShadow = window.scrollY > 20
+        ? '0 2px 24px rgba(13,13,13,0.08)'
+        : 'none';
+    });
+  </script>
+</body>
+</html>
